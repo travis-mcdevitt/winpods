@@ -14,7 +14,7 @@ Connect headphones in one click.
 - Click to connect and route audio to your headphones. Click again to disconnect.
 - Hover for the name and battery level (if available).
 - Right-click to choose headphones or open Bluetooth settings.
-- Set a hotkey to route audio to your headphones.
+- Set a keyboard shortcut to connect or disconnect from anywhere.
 - Toggle **Start with Windows**.
 
 ### Uninstall
@@ -30,6 +30,8 @@ Inspired by [Tiny Tool Town](https://www.tinytooltown.com/) (h/t [Small Piano](h
 | [winpods-smaller.exe](dist/winpods-smaller.exe?raw=true) | [Assembly, x64](experimental/smaller/winpods.asm) | 6,144 |
 | [winpods-tiny.exe](dist/winpods-tiny.exe?raw=true) | [Machine code, x86](experimental/tiny/winpods.hex) | 1,068 |
 
+Antivirus tools may flag these unsigned builds.
+
 ### Features
 
 - The tray icon lights up when any headphones are connected.
@@ -37,3 +39,4 @@ Inspired by [Tiny Tool Town](https://www.tinytooltown.com/) (h/t [Small Piano](h
 - Right-click to quit.
 - Smaller uses a 32×32 icon. Tiny uses an 8×8 icon.
 - Tiny is 4 bytes smaller than the [MIT license](LICENSE) in Git. The [build script](experimental/tiny/build-tiny.cmd) enforces this limit.
+- Runs on my machine.

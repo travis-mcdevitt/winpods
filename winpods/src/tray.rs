@@ -122,7 +122,7 @@ extern "system" fn on_message(window: HWND, message: u32, wparam: WPARAM, lparam
         CLICKED if lparam.0 as u32 == WM_LBUTTONUP => toggle(window),
         CLICKED if lparam.0 as u32 == WM_RBUTTONUP => show_menu(window),
         CLICKED => {}
-        WM_HOTKEY => summon(window),
+        WM_HOTKEY => toggle(window),
         CONNECTED => connected(window, wparam.0 == 1),
         CHOOSE => choose(window),
         WM_TIMER if wparam.0 == SPINNER => spin(window),
@@ -249,7 +249,8 @@ fn describe(headphones: Option<&Headphones>, busy: Busy) -> String {
     }
 }
 
-/// A click on the icon: connect if disconnected, disconnect if connected.
+/// A click on the icon or a press of the keyboard shortcut: connect if disconnected,
+/// disconnect if connected.
 fn toggle(window: HWND) {
     let shown = state();
     let (mine, busy) = (shown.mine.clone(), shown.busy);
@@ -261,24 +262,6 @@ fn toggle(window: HWND) {
             start(window, Busy::Disconnecting);
             bluetooth::disconnect(&id);
         }
-        Some(Headphones { link: Link::Disconnected, .. }) => summon(window),
-        _ => open_bluetooth_settings(),
-    }
-}
-
-/// The keyboard shortcut: bring the headphones here. It never sends them away, so pressing it
-/// twice, or without knowing whether they are connected, always ends with sound in your ears.
-fn summon(window: HWND) {
-    let shown = state();
-    let (mine, busy) = (shown.mine.clone(), shown.busy);
-    drop(shown);
-
-    match mine {
-        _ if busy != Busy::No => {}
-
-        // Already here: just make sure the sound is going to them.
-        Some(Headphones { speaker: Some(speaker), .. }) => _ = bluetooth::make_default(&speaker),
-
         Some(Headphones { id, link: Link::Disconnected, .. }) => {
             start(window, Busy::Connecting);
 
@@ -292,8 +275,7 @@ fn summon(window: HWND) {
                 connected(window, false);
             }
         }
-
-        _ => {}
+        _ => open_bluetooth_settings(),
     }
 }
 

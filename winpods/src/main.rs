@@ -2,7 +2,7 @@
 //!
 //!   tray       the icon, the click, the menu, the shortcut
 //!   chooser    asks which headphones the icon should stand for
-//!   shortcut   asks for the keyboard shortcut that connects them
+//!   shortcut   asks for the keyboard shortcut that connects or disconnects them
 //!   bluetooth  finds headphones, connects and disconnects them
 //!   device     reads a device's battery level and when it last connected
 //!   glyph      draws the icon
