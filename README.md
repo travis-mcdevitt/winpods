@@ -32,8 +32,6 @@ Inspired by [Tiny Tool Town](https://www.tinytooltown.com/) (h/t [Small Piano](h
 
 Note, antivirus tools may flag these unsigned builds due to their unusual construction.
 
-Antivirus tools may flag these unsigned builds.
-
 ### Features
 
 - The tray icon lights up when any headphones are connected.
