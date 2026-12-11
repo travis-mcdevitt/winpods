@@ -14,7 +14,7 @@ Connect headphones in one click.
 - Click to connect and route audio to your headphones. Click again to disconnect.
 - Hover for the name and battery level (if available).
 - Right-click to choose headphones or open Bluetooth settings.
-- Set a hotkey to route audio to your headphones.
+- Set a keyboard shortcut to connect or disconnect from anywhere.
 - Toggle **Start with Windows**.
 
 ### Uninstall

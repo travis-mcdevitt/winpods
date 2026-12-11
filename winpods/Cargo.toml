@@ -1,6 +1,6 @@
 [package]
 name = "winpods"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2024"
 description = "A tiny tray icon that is your Bluetooth headphones"
 license = "MIT"

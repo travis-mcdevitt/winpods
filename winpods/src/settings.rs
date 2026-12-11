@@ -31,7 +31,7 @@ pub fn start_with_windows(on: bool) {
     }
 }
 
-/// The keyboard shortcut that connects the headphones, as `shortcut` writes it. Zero means none.
+/// The keyboard shortcut that connects or disconnects the headphones, as `shortcut` writes it. Zero means none.
 pub fn shortcut() -> u32 {
     read_number(OWN, w!("Shortcut"))
 }
