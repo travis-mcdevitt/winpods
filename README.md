@@ -28,7 +28,9 @@ Inspired by [Tiny Tool Town](https://www.tinytooltown.com/) (h/t [Small Piano](h
 | Download | Source | Bytes |
 | --- | --- | ---: |
 | [winpods-smaller.exe](dist/winpods-smaller.exe?raw=true) | [Assembly, x64](experimental/smaller/winpods.asm) | 6,144 |
-| [winpods-tiny.exe](dist/winpods-tiny.exe?raw=true) | [Machine code, x86](experimental/tiny/winpods.hex) | 1,068 |
+| [winpods-tiny.exe](dist/winpods-tiny.exe?raw=true) | [Machine code, x86](experimental/tiny/winpods.hex) | 880 |
+
+Note, antivirus tools may flag these unsigned builds due to their unusual construction.
 
 ### Features
 
@@ -36,4 +38,4 @@ Inspired by [Tiny Tool Town](https://www.tinytooltown.com/) (h/t [Small Piano](h
 - Click to connect all paired headphones. Click again to disconnect.
 - Right-click to quit.
 - Smaller uses a 32×32 icon. Tiny uses an 8×8 icon.
-- Tiny is 4 bytes smaller than the [MIT license](LICENSE) in Git. The [build script](experimental/tiny/build-tiny.cmd) enforces this limit.
+- Tiny is 192 bytes smaller than the [MIT license](LICENSE) in Git. The [build script](experimental/tiny/build-tiny.cmd) enforces this limit.
