@@ -1,0 +1,301 @@
+; winpods-tiny | Windows x86 machine code | one pair of hex digits per byte
+
+; build-tiny.cmd writes the hex pairs in order. The offset after each semicolon is hexadecimal.
+
+; Windows loads this PE32 GUI at 0x400000. The entry point is start. Words and addresses are little-endian.
+
+; A timer checks Core Audio. Left-click toggles Bluetooth playback and capture endpoints. Right-click quits.
+
+; image:
+4D 5A 00 00 50 45 00 00                           ; 0000  DOS and PE signatures.
+4C 01 01 00                                       ; 0008  i386, one section.
+00 00 00 00 00 00 00 00 00 00 00 00               ; 000C  Timestamp and COFF symbols.
+70 00 03 01                                       ; 0018  112-byte optional header, executable x86 image with a fixed base.
+0B 01 00 00                                       ; 001C  PE32.
+00 00 00 00 00 00 00 00 00 00 00 00               ; 0020  Unused code and data size hints.
+45 02 00 00                                       ; 002C  Entry point RVA.
+00 00 00 00 00 00 00 00                           ; 0030  Code and data base hints.
+00 00 40 00                                       ; 0038  Preferred image base.
+04 00 00 00                                       ; 003C  Section alignment. The DOS e_lfanew at this same offset points to PE at 4.
+04 00 00 00                                       ; 0040  File alignment.
+06 00 00 00 00 00 00 00 06 00 00 00               ; 0044  Windows and GUI subsystem version 6.0.
+00 00 00 00                                       ; 0050  Reserved.
+2C 04 00 00 B4 00 00 00                           ; 0054  SizeOfImage and SizeOfHeaders.
+00 00 00 00 02 00 00 01                           ; 005C  No checksum. GUI subsystem, NX compatible.
+00 00 10 00 00 10 00 00 00 00 10 00 00 10 00 00   ; 0064  Stack and heap reserves and commits.
+00 00 00 00                                       ; 0074  Loader flags.
+02 00 00 00                                       ; 0078  Two data directories.
+00 00 00 00 00 00 00 00                           ; 007C  No exports.
+B8 00 00 00 50 00 00 00                           ; 0084  Import directory RVA and size.
+
+; dll_shell32:
+73 68 65 6C 6C 33 32 00                           ; 008C  The section name doubles as the Shell DLL name.
+78 03 00 00 B4 00 00 00 78 03 00 00 B4 00 00 00   ; 0094  Virtual size, RVA, raw size and raw offset.
+00 00 00 00 00 00 00 00 00 00 00 00               ; 00A4  No section relocations or line numbers.
+60 00 00 E0                                       ; 00B0  Code, initialized data, read/write/execute.
+
+; section:
+
+; iat_shell32:
+
+; Shell_NotifyIconA:
+EE 01 00 00                                       ; 00B4  Shell import address. The following zero also terminates its thunk list.
+
+; imports:
+00 00 00 00 00 00 00 00 00 00 00 00 B0 01 00 00 08 01 00 00 ; 00B8  user32 import descriptor.
+00 00 00 00 00 00 00 00 00 00 00 00 8C 00 00 00 B4 00 00 00 ; 00CC  shell32 import descriptor.
+00 00 00 00 00 00 00 00 00 00 00 00 02 02 00 00 1C 01 00 00 ; 00E0  ole32 import descriptor.
+
+; dim:
+00 00 00 00                                       ; 00F4  Import terminator. Becomes the dim HICON after load.
+
+; bright:
+00 00 00 00                                       ; 00F8  Becomes the bright HICON.
+00 00 00 00                                       ; 00FC  Reserved zero in the import terminator.
+
+; frame:
+00 00 00 00                                       ; 0100  Scratch address in the process-entry stack frame.
+00 00 00 00                                       ; 0104  End of imports.
+
+; iat_user32:
+
+; DialogBoxIndirectParamA:
+B6 01 00 00                                       ; 0108  DialogBoxIndirectParamA import address slot.
+
+; EndDialog:
+CE 01 00 00                                       ; 010C  EndDialog import address slot.
+
+; SetTimer:
+D8 01 00 00                                       ; 0110  SetTimer import address slot.
+
+; CreateIcon:
+E2 01 00 00                                       ; 0114  CreateIcon import address slot.
+00 00 00 00                                       ; 0118  End of user32 imports.
+
+; iat_ole32:
+
+; CoInitialize:
+06 02 00 00                                       ; 011C  CoInitialize import address slot.
+
+; CoCreateInstance:
+14 02 00 00                                       ; 0120  CoCreateInstance import address slot.
+
+; CoTaskMemFree:
+26 02 00 00                                       ; 0124  CoTaskMemFree import address slot.
+
+; CoUninitialize:
+34 02 00 00                                       ; 0128  CoUninitialize import address slot.
+00 00 00 00                                       ; 012C  End of ole32 imports.
+
+; nid:
+
+; anchor:
+58 00 00 00                                       ; 0130  32-bit NOTIFYICONDATAA V1 size.
+
+; wnd:
+00 00 00 00                                       ; 0134  Owner HWND.
+01 00 00 00                                       ; 0138  Tray icon ID.
+07 00 00 00                                       ; 013C  NIF_MESSAGE | NIF_ICON | NIF_TIP.
+01 80 00 00                                       ; 0140  Tray callback message.
+
+; tray_icon:
+00 00 00 00                                       ; 0144  Current HICON.
+77 69 6E 70 6F 64 73 00                           ; 0148  winpods
+
+; glyph:
+
+; Rows are stored bottom first. The paint loop reads the 64 bits in reverse order.
+06                                                ; 0150  .....##.
+06                                                ; 0151  .....##.
+06                                                ; 0152  .....##.
+0E                                                ; 0153  ....###.
+3E                                                ; 0154  ..#####.
+7C                                                ; 0155  .#####..
+7C                                                ; 0156  .#####..
+38                                                ; 0157  ..###...
+
+; req:
+40 6C A0 7F F6 B8 7E 4C 85 56 E8 C3 3A 12 E5 4D   ; 0158  Bluetooth audio reconnect property set.
+
+; link:
+00 00 00 00                                       ; 0168  Last observed link state, also the next connect (0) or disconnect (1) property ID.
+
+; flags:
+01 00 00 00                                       ; 016C  GET on clicks, SETSUPPORT on polls.
+
+; cls:
+95 03 DE BC 2F E5 7C 46 8E 3D C4 57 92 91 69 2E   ; 0170  CLSID_MMDeviceEnumerator.
+
+; enum_iid:
+D2 64 56 A9 14 96 35 4F A7 46 DE 8D B6 36 17 E6   ; 0180  IID_IMMDeviceEnumerator.
+
+; topo_iid:
+7E 40 07 2A 97 64 18 4A 97 87 32 F7 9B D0 D9 8F   ; 0190  IID_IDeviceTopology.
+
+; ks_iid:
+85 46 F5 28 FD 06 D2 11 B2 7A 00 A0 C9 22 31 96   ; 01A0  IID_IKsControl.
+
+; Each aligned import name uses the preceding two bytes as its lookup hint. Windows resolves a hint mismatch by name.
+
+; dll_user32:
+75 73 65 72 33 32 00                              ; 01B0  user32
+00                                                ; 01B7  Alignment.
+44 69 61 6C 6F 67 42 6F 78 49 6E 64 69 72 65 63 74 50 61 72 61 6D 41 00 ; 01B8  DialogBoxIndirectParamA
+45 6E 64 44 69 61 6C 6F 67 00                     ; 01D0  EndDialog
+53 65 74 54 69 6D 65 72 00                        ; 01DA  SetTimer
+00                                                ; 01E3  Alignment.
+43 72 65 61 74 65 49 63 6F 6E 00                  ; 01E4  CreateIcon
+00                                                ; 01EF  Alignment.
+53 68 65 6C 6C 5F 4E 6F 74 69 66 79 49 63 6F 6E 41 00 ; 01F0  Shell_NotifyIconA
+
+; dll_ole32:
+6F 6C 65 33 32 00                                 ; 0202  ole32
+43 6F 49 6E 69 74 69 61 6C 69 7A 65 00            ; 0208  CoInitialize
+00                                                ; 0215  Alignment.
+43 6F 43 72 65 61 74 65 49 6E 73 74 61 6E 63 65 00 ; 0216  CoCreateInstance
+00                                                ; 0227  Alignment.
+43 6F 54 61 73 6B 4D 65 6D 46 72 65 65 00         ; 0228  CoTaskMemFree
+43 6F 55 6E 69 6E 69 74 69 61 6C 69 7A 65 00      ; 0236  CoUninitialize
+
+; start:
+60                                                ; 0245  Preserve the process-entry registers until the dialog returns.
+BB 30 01 40 00                                    ; 0246  EBX addresses the imports, icon data and connection state.
+C8 00 01 00 89 63 D0 31 C0 50 50 50 50            ; 024B  Reserve 256 pixel bytes. Four zero DWORDs form the mask and dialog tail.
+68 00 00 00 08 50 50                              ; 0258  The dialog has WS_EX_NOACTIVATE and zero style. Initialize the GUI apartment.
+FF 53 EC                                          ; 025F  Call CoInitialize.
+85 C0 78 4B                                       ; 0262  Leave the startup frame if COM initialization failed.
+BE 70 70 70 70                                    ; 0266  Premultiplied translucent white for the disconnected earbud.
+
+; paint:
+8B 7B D0 57 8D 47 F0 50 6A 3F 59                  ; 026B  Push both bitmap addresses and start at bit 63.
+
+; pixel:
+0F A3 4B 20 19 C0 21 F0 AB 49 79 F4               ; 0276  Read one silhouette bit, choose its color, and store one BGRA pixel.
+6A 20 6A 01 6A 08 6A 08 6A 00                     ; 0282  32 bpp, one plane, eight by eight, no resource module.
+FF 53 E4                                          ; 028C  Call CreateIcon.
+85 F6 78 08                                       ; 028F  Was this the opaque white earbud?
+89 43 C4 83 CE FF                                 ; 0293  Save the dim icon and select opaque white.
+EB D0                                             ; 0299  Continue at paint.
+
+; painted:
+89 43 C8                                          ; 029B  Save the bright icon.
+89 E0 31 FF 57 68 B6 02 40 00 57 50 57            ; 029E  Run the dialog message loop with a zero-control template.
+FF 53 D8                                          ; 02AB  Call DialogBoxIndirectParamA.
+FF 53 F8                                          ; 02AE  Call CoUninitialize.
+
+; leave:
+C9 61 31 C0 C3                                    ; 02B1  Restore the startup stack and return from process entry.
+
+; dialog:
+60 BB 30 01 40 00 8B 44 24 28 8B 54 24 30 31 FF   ; 02B6  Save callback registers. EAX = message, EDX = lParam. Clear EDI for dispatch.
+83 F8 46 75 07                                    ; 02C6  WM_WINDOWPOSCHANGING precedes the dialog manager showing the window.
+C6 42 18 97                                       ; 02CB  Hide without sizing, moving, activating or changing z-order (SWP flags 0x97).
+F9 EB 42                                          ; 02CF  Report the window-position message handled.
+
+; events:
+2D 10 01 00 00 75 12                              ; 02D2  WM_INITDIALOG sets up the tray timer.
+8B 54 24 24 89 53 04                              ; 02D9  Record the callback window handle.
+B4 04 57 50 57 52                                 ; 02E0  Start a 1,024 ms timer on the dialog.
+FF 53 E0                                          ; 02E6  Call SetTimer.
+EB 2F                                             ; 02E9  Continue at poll.
+
+; timer:
+83 F8 03 74 2A                                    ; 02EB  WM_TIMER refreshes headphone state.
+3D F1 7E 00 00 75 1C                              ; 02F0  Only the shell callback carries icon clicks.
+47 81 EA 02 02 00 00 74 1E                        ; 02F7  WM_LBUTTONUP requests the one-shot GET operation.
+83 FA 03 75 0E                                    ; 0300  WM_RBUTTONUP quits.
+53 6A 02                                          ; 0305  Delete the tray icon before exiting.
+FF 53 84                                          ; 0308  Call Shell_NotifyIconA.
+6A 00 FF 73 04                                    ; 030B  End the dialog loop.
+FF 53 DC                                          ; 0310  Call EndDialog.
+
+; unhandled:
+F8                                                ; 0313  Request default dialog handling.
+
+; callback_return:
+61 19 C0 C2 10 00                                 ; 0314  Restore callback registers. Return TRUE for handled window positioning.
+
+; poll:
+66 BF 00 01                                       ; 031A  SETSUPPORT identifies Bluetooth audio without changing its connection.
+
+; scan:
+31 ED 87 6B D0 85 ED 74 EC                        ; 031E  Borrow the scratch frame. Reentrant callbacks find it busy.
+89 EE 89 7B 3C                                    ; 0327  ESI is the next COM slot. Store SETSUPPORT or GET.
+83 65 28 00 BF 66 03 40 00                        ; 032C  Clear the aggregate device state. EDI points to the COM call helper.
+E8 42 00 00 00                                    ; 0335  Call walk.
+89 EF                                             ; 033A  Release all retained interfaces, including the enumerator and collection.
+E8 DA 00 00 00                                    ; 033C  Call release.
+
+; show:
+6A 01 58 23 45 28 89 43 38                        ; 0341  DEVICE_STATE_ACTIVE is bit zero. Store the next request ID.
+8B 44 83 C4 89 43 14                              ; 034A  Select the dim or bright earbud.
+53 6A 01                                          ; 0351  Modify the icon, including state changes made outside winpods.
+FF 53 84                                          ; 0354  Call Shell_NotifyIconA.
+85 C0 75 06 53 6A 00                              ; 0357  If Explorer has no icon yet, add it.
+FF 53 84                                          ; 035E  Call Shell_NotifyIconA.
+
+; shown:
+89 6B D0 EB AD                                    ; 0361  Return the scratch frame and finish the callback.
+
+; During a scan EBP holds the reused pixel buffer. Offsets 00..18 hold acquired COM references, 1C the adapter ID,
+
+; 20 the endpoint index, 24 a driver result, 28 the aggregate state, and 30 the return address for invoke.
+
+; ESI advances only after a successful interface acquisition. Release walks the acquired slots backward.
+
+; invoke:
+5A 0F B6 0A 42 89 55 30                           ; 0366  Read the inline vtable offset. Save the following instruction address.
+50 8B 00 FF 14 08                                 ; 036E  Pass the interface pointer as this, then call the selected COM method.
+85 C0 78 03 FF 65 30                              ; 0374  On success resume the calls. On failure return to the caller for reference cleanup.
+
+; back:
+C3                                                ; 037B  Return to the enclosing enumeration or cleanup loop.
+
+; walk:
+56 8D 53 50 52 6A 01 6A 00 8D 53 40 52            ; 037C  Request the in-process multimedia enumerator.
+FF 53 F0                                          ; 0389  Call CoCreateInstance.
+85 C0 78 EB                                       ; 038C  On a failed HRESULT, go to back.
+AD 56 6A 0F 6A 02                                 ; 0390  Enumerate all states in both directions (eAll), including headset microphones.
+FF D7 0C                                          ; 0396  IMMDeviceEnumerator::EnumAudioEndpoints.
+AD 83 65 20 00                                    ; 0399  Keep the collection. Start with endpoint zero.
+
+; next:
+56 FF 75 20 8B 45 04                              ; 039E  Request the next endpoint. Item fails after the last index.
+FF D7 10                                          ; 03A5  IMMDeviceCollection::Item.
+AD FF 45 20                                       ; 03A8  Keep the endpoint and advance the index.
+83 65 1C 00                                       ; 03AC  No adapter ID string has been acquired yet.
+E8 12 00 00 00                                    ; 03B0  Call endpoint.
+FF 75 1C                                          ; 03B5  Free the adapter ID. CoTaskMemFree accepts NULL.
+FF 53 F4                                          ; 03B8  Call CoTaskMemFree.
+57 8D 7D 08                                       ; 03BB  Keep the enumerator and collection alive for the next endpoint.
+E8 57 00 00 00                                    ; 03BF  Call release.
+5F EB D7                                          ; 03C4  Resume the walk.
+
+; endpoint:
+56 6A 00 6A 01 8D 53 60 52                        ; 03C7  Request the endpoint topology.
+FF D7 0C                                          ; 03D0  IMMDevice::Activate(IID_IDeviceTopology).
+AD 56 6A 00                                       ; 03D3  Endpoint topologies have a single connector, number zero.
+FF D7 10                                          ; 03D7  IDeviceTopology::GetConnector.
+AD 8D 55 1C 52                                    ; 03DA  Keep the connector and read its adapter device ID.
+FF D7 28                                          ; 03DF  IConnector::GetDeviceIdConnectedTo.
+56 FF 75 1C 8B 45 00                              ; 03E2  Open this endpoint's adapter by its ID.
+FF D7 14                                          ; 03E9  IMMDeviceEnumerator::GetDevice.
+AD 56 6A 00 6A 01 8D 53 70 52                     ; 03EC  Keep the adapter and request kernel-streaming control.
+FF D7 0C                                          ; 03F6  IMMDevice::Activate(IID_IKsControl).
+99 AD 8D 4D 24 51 52 52                           ; 03F9  Retain IKsControl. Both SETSUPPORT and one-shot GET take no value buffer.
+6A 18 8D 53 28 52                                 ; 0401  Send the Bluetooth property header.
+FF D7 0C                                          ; 0407  IKsControl::KsProperty. Only drivers implementing this Bluetooth property can succeed.
+8D 55 24 52 8B 45 08                              ; 040A  Read the endpoint state independently of the request.
+FF D7 18                                          ; 0411  IMMDevice::GetState.
+8B 45 24 09 45 28                                 ; 0414  Accumulate the actual endpoint state.
+
+; end_device:
+C3                                                ; 041A  Return to free the adapter ID and all references acquired for this endpoint.
+
+; release:
+39 FE 74 FB                                       ; 041B  Stop at EDI after releasing every reference above it.
+83 EE 04 8B 06                                    ; 041F  Load the most recently acquired interface.
+50 8B 00 FF 50 08                                 ; 0424  IUnknown::Release.
+EB EF                                             ; 042A  Continue at release.
+
+; file_end:
